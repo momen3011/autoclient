@@ -37,6 +37,16 @@ export default function Dashboard() {
     setTimeout(() => setCopied(false), 2000)
   }
 
+  const handleSubscribe = async () => {
+    const res = await fetch('/api/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: user.id })
+    })
+    const data = await res.json()
+    if (data.url) window.location.href = data.url
+  }
+
   const formatDate = (dateStr) => {
     return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
   }
@@ -108,6 +118,22 @@ export default function Dashboard() {
               </div>
             ))
           )}
+        </div>
+
+        {/* Abonnement */}
+        <div style={{ marginBottom: 24, background: 'white', borderRadius: 12, padding: 24, boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <p style={{ margin: 0, fontWeight: 600, color: '#0f172a', fontSize: 16 }}>Plan Solo — 29€/mois</p>
+              <p style={{ margin: '4px 0 0', fontSize: 14, color: '#64748b' }}>50 RDV/mois, page de réservation personnalisée</p>
+            </div>
+            <button onClick={handleSubscribe} style={{
+              padding: '10px 20px', borderRadius: 8, background: '#2563eb', color: 'white',
+              border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 15
+            }}>
+              S'abonner
+            </button>
+          </div>
         </div>
 
         {/* Lien de réservation */}
