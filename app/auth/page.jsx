@@ -51,13 +51,9 @@ export default function AuthPage() {
     }
   }
 
-
-    
-  
-
-  const handleApple = async () => {
+  const handleGoogle = async () => {
     await supabase.auth.signInWithOAuth({
-      provider: 'apple',
+      provider: 'google',
       options: { redirectTo: `${window.location.origin}/dashboard` }
     })
   }
@@ -72,7 +68,6 @@ export default function AuthPage() {
     <div style={{ minHeight: '100vh', background: '#f8fafc', fontFamily: 'system-ui, sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ width: '100%', maxWidth: 420, background: 'white', borderRadius: 16, padding: 40, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
 
-        {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a' }}>
             {isForgot ? 'Mot de passe oublié' : isLogin ? 'Bon retour 👋' : 'Créer un compte'}
@@ -82,14 +77,12 @@ export default function AuthPage() {
           </p>
         </div>
 
-        {/* Email */}
         <div style={{ marginBottom: 16 }}>
           <label style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 6, color: '#374151' }}>Email</label>
           <input type="email" placeholder="jean@email.com" value={email}
             onChange={e => setEmail(e.target.value)} style={inputStyle} />
         </div>
 
-        {/* Mot de passe */}
         {!isForgot && (
           <div style={{ marginBottom: 8 }}>
             <label style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 6, color: '#374151' }}>Mot de passe</label>
@@ -111,7 +104,6 @@ export default function AuthPage() {
           </div>
         )}
 
-        {/* Mot de passe oublié */}
         {isLogin && !isForgot && (
           <div style={{ textAlign: 'right', marginBottom: 20 }}>
             <button onClick={() => { setIsForgot(true); setMessage('') }} style={{
@@ -122,14 +114,12 @@ export default function AuthPage() {
           </div>
         )}
 
-        {/* Message */}
         {message && (
           <p style={{ color: messageType === 'error' ? '#ef4444' : '#22c55e', fontSize: 14, margin: '0 0 16px' }}>
             {message}
           </p>
         )}
 
-        {/* Bouton principal */}
         <button onClick={handleAuth} disabled={loading} style={{
           width: '100%', padding: '12px 0', borderRadius: 8, fontSize: 16, fontWeight: 600,
           background: loading ? '#93c5fd' : '#2563eb', color: 'white', border: 'none',
@@ -138,7 +128,6 @@ export default function AuthPage() {
           {loading ? 'Chargement...' : isForgot ? 'Envoyer le lien' : isLogin ? 'Se connecter' : "S'inscrire"}
         </button>
 
-        {/* Séparateur */}
         {!isForgot && (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
@@ -147,7 +136,6 @@ export default function AuthPage() {
               <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
             </div>
 
-            {/* Google */}
             <button onClick={handleGoogle} style={socialButtonStyle}>
               <svg width="18" height="18" viewBox="0 0 48 48">
                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -157,12 +145,9 @@ export default function AuthPage() {
               </svg>
               Continuer avec Google
             </button>
-
-    
           </>
         )}
 
-        {/* Switch login/register */}
         {!isForgot ? (
           <p style={{ textAlign: 'center', fontSize: 14, color: '#64748b', margin: 0 }}>
             {isLogin ? "Pas encore de compte ? " : "Déjà un compte ? "}
