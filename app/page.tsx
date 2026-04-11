@@ -158,6 +158,89 @@ export default function Home() {
           <p className="hero-right-5" style={{ textAlign: 'center', fontSize: 13, color: '#A8A29E', margin: '0 0 28px' }}>
             Déjà un compte ?{' '}
             <Link href="/auth" style={{ color: '#F97316', textDecoration: 'none', fontWeight: 600 }}>Se connecter</Link>
+  {/* Contenu de la page booking */}
+            {/* Mockup page booking */}
+<div className="hero-right-5" style={{ marginTop: 28, borderRadius: 16, border: '1.5px solid #F5EBE0', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
+  {/* Barre du navigateur */}
+  <div style={{ background: '#F5F0EB', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #F5EBE0' }}>
+    <div style={{ display: 'flex', gap: 5 }}>
+      <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#FCA5A5' }} />
+      <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#FDE68A' }} />
+      <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#BBF7D0' }} />
+    </div>
+    <div style={{ flex: 1, background: 'white', borderRadius: 6, padding: '4px 12px', fontSize: 11, color: '#A8A29E', textAlign: 'center' }}>
+      rdvpro.space/sophie-coach
+    </div>
+  </div>
+
+  <div style={{ background: 'white', padding: '20px 20px 16px' }}>
+    {/* Header profil */}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+      <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#FFF7ED', border: '2px solid #FED7AA', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700, color: '#C2410C', flexShrink: 0 }}>
+        SC
+      </div>
+      <div>
+        <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: '#1C1917' }}>Sophie Coach</p>
+        <p style={{ margin: '2px 0 0', fontSize: 12, color: '#A8A29E' }}>Coach de vie · Paris</p>
+      </div>
+      <div style={{ marginLeft: 'auto', background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 100, padding: '3px 10px', fontSize: 11, fontWeight: 600, color: '#15803D' }}>
+        ● Disponible
+      </div>
+    </div>
+
+    {/* Service */}
+    <div style={{ background: '#FFF7ED', borderRadius: 10, padding: '12px 14px', marginBottom: 14, border: '1px solid #FED7AA' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#1C1917' }}>Séance découverte</p>
+          <p style={{ margin: '2px 0 0', fontSize: 11, color: '#A8A29E' }}>60 min · En visio</p>
+        </div>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#F97316' }}>Gratuit</p>
+      </div>
+    </div>
+
+    {/* Mini calendrier */}
+    <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 600, color: '#1C1917' }}>Avril 2026</p>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 3, marginBottom: 12 }}>
+      {['L','M','M','J','V','S','D'].map((d, i) => (
+        <div key={i} style={{ textAlign: 'center', fontSize: 10, color: '#A8A29E', fontWeight: 600, paddingBottom: 4 }}>{d}</div>
+      ))}
+      {[null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((d, i) => (
+        <div key={i} style={{
+          textAlign: 'center', fontSize: 11, padding: '4px 2px', borderRadius: 6,
+          background: d === 14 ? '#F97316' : d && [9,11,16,18].includes(d) ? '#FFF7ED' : 'transparent',
+          color: d === 14 ? 'white' : d && [9,11,16,18].includes(d) ? '#F97316' : d ? '#1C1917' : 'transparent',
+          fontWeight: d === 14 ? 700 : 400,
+          cursor: d ? 'pointer' : 'default'
+        }}>
+          {d || ''}
+        </div>
+      ))}
+    </div>
+
+    {/* Créneaux */}
+    <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 600, color: '#1C1917' }}>Créneaux disponibles · Mar 14</p>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+      {['9h00', '10h30', '14h00', '15h30', '17h00', '18h30'].map((h, i) => (
+        <div key={h} style={{
+          textAlign: 'center', padding: '7px 4px', borderRadius: 8, fontSize: 12, fontWeight: 500,
+          background: i === 2 ? '#F97316' : '#F5F0EB',
+          color: i === 2 ? 'white' : '#44403C',
+          border: i === 2 ? '1.5px solid #F97316' : '1.5px solid transparent',
+          cursor: 'pointer'
+        }}>
+          {h}
+        </div>
+      ))}
+    </div>
+
+    {/* Bouton */}
+    <div style={{ marginTop: 14, background: '#F97316', borderRadius: 10, padding: '11px 0', textAlign: 'center', fontSize: 13, fontWeight: 700, color: 'white' }}>
+      Confirmer → 14 avr. à 14h00
+    </div>
+  </div>
+</div>
+            
           </p>
           <div style={{ paddingTop: 20, borderTop: '1px solid #F5EBE0', display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ display: 'flex' }}>
