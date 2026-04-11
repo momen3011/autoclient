@@ -39,10 +39,21 @@ export default function BookPage({ params }) {
       notes: form.notes,
       user_id: userId
     }])
+setLoading(false)
+if (error) return setMessage('Erreur : ' + error.message)
 
-    setLoading(false)
-    if (error) return setMessage('Erreur : ' + error.message)
-    setSubmitted(true)
+await fetch('/api/send-confirmation', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    client_name: form.client_name,
+    client_email: form.client_email,
+    date: form.date,
+    time: form.time
+  })
+})
+
+setSubmitted(true)
   }
 
   if (submitted) return (
