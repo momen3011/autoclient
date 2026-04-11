@@ -1,179 +1,139 @@
 'use client'
-import { useState } from 'react'
-import { supabase } from '../lib/supabase'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect } from 'react'
+import { supabase } from '../../lib/supabase'
+import { useRouter, useSearchParams } from 'next/navigation'
+
+const Icon = ({ d, size=16, stroke='currentColor', strokeWidth=1.75 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    {Array.isArray(d) ? d.map((p,i)=><path key={i} d={p}/>) : <path d={d}/>}
+  </svg>
+)
+const EYE_ON  = ['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z']
+const EYE_OFF = ['M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94','M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19','M1 1l22 22']
 
 export default function AuthPage() {
-  const [email, setEmail] = useState('')
+  const router       = useRouter()
+  const searchParams = useSearchParams()
+  const [mode,     setMode]     = useState('login') // login | signup | forgot
+  const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [isLogin, setIsLogin] = useState(true)
-  const [isForgot, setIsForgot] = useState(false)
-  const [message, setMessage] = useState('')
-  const [messageType, setMessageType] = useState('error')
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
+  const [showPwd,  setShowPwd]  = useState(false)
+  const [loading,  setLoading]  = useState(false)
+  const [error,    setError]    = useState('')
+  const [success,  setSuccess]  = useState('')
 
-  const inputStyle = {
-    width: '100%', padding: '10px 12px', borderRadius: 8, fontSize: 15,
-    border: '1px solid #e2e8f0', outline: 'none', boxSizing: 'border-box',
-    background: '#f8fafc', color: '#1e293b'
-  }
+  useEffect(() => {
+    if (searchParams.get('mode') === 'signup') setMode('signup')
+  }, [searchParams])
 
-  const handleAuth = async () => {
-    setLoading(true)
-    setMessage('')
-
-    if (isForgot) {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`
-      })
-      setLoading(false)
-      if (error) { setMessageType('error'); return setMessage(error.message) }
-      setMessageType('success')
-      return setMessage('Email envoyé ! Vérifie ta boîte mail.')
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError(''); setSuccess(''); setLoading(true)
+    try {
+      if (mode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email)
+        if (error) throw error
+        setSuccess('Email envoyé ! Vérifiez votre boîte mail.')
+      } else if (mode === 'signup') {
+        const { error } = await supabase.auth.signUp({ email, password })
+        if (error) throw error
+        setSuccess('Compte créé ! Vérifiez votre email pour confirmer.')
+        setTimeout(() => router.push('/onboarding'), 1500)
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password })
+        if (error) throw error
+        router.push('/dashboard')
+      }
+    } catch (err) {
+      const msgs = {
+        'Invalid login credentials': 'Email ou mot de passe incorrect.',
+        'User already registered': 'Un compte existe déjà avec cet email.',
+        'Password should be at least 6 characters': 'Mot de passe trop court (6 caractères min).',
+      }
+      setError(msgs[err.message] || err.message)
     }
-
-    if (isLogin) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-      setLoading(false)
-      if (error) { setMessageType('error'); return setMessage('Email ou mot de passe incorrect.') }
-
-      // 🔵 Après connexion : vérifie si le profil existe déjà
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('user_id', data.user.id)
-        .maybeSingle()
-
-      router.push(profile ? '/dashboard' : '/onboarding')
-
-    } else {
-      const { error } = await supabase.auth.signUp({
-        email, password,
-        options: { emailRedirectTo: `${window.location.origin}/onboarding` } // ✅ Modif 1 : redirige vers /onboarding après confirmation email
-      })
-      setLoading(false)
-      if (error) { setMessageType('error'); return setMessage(error.message) }
-      setMessageType('success')
-      setMessage('Compte créé ! Vérifie ton email pour confirmer.')
-    }
+    setLoading(false)
   }
 
-  const handleGoogle = async () => {
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/onboarding` } // ✅ Modif 2 : Google redirige aussi vers /onboarding
-    })
-  }
-
-  const socialButtonStyle = {
-    width: '100%', padding: '10px 12px', borderRadius: 8, fontSize: 15, fontWeight: 500,
-    border: '1px solid #e2e8f0', background: 'white', cursor: 'pointer', color: '#374151',
-    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 12
-  }
+  const titles = { login:'Bon retour 👋', signup:'Créez votre compte', forgot:'Mot de passe oublié' }
+  const subs   = { login:'Connectez-vous à votre espace RDVPro', signup:'C\'est gratuit, aucune CB requise', forgot:'On vous envoie un lien de réinitialisation' }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc', fontFamily: 'system-ui, sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div style={{ width: '100%', maxWidth: 420, background: 'white', borderRadius: 16, padding: 40, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+    <div style={{ minHeight:'100dvh', background:'#FFFBF7', fontFamily:'-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', display:'flex', flexDirection:'column' }}>
+      <style>{`* { box-sizing:border-box; } .inp:focus { border-color:#F97316 !important; box-shadow:0 0 0 3px rgba(249,115,22,0.12) !important; } @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}} .fade-up{animation:fadeUp 0.4s cubic-bezier(0.16,1,0.3,1) both}`}</style>
 
-        <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a' }}>
-            {isForgot ? 'Mot de passe oublié' : isLogin ? 'Bon retour 👋' : 'Créer un compte'}
-          </h1>
-          <p style={{ margin: '8px 0 0', color: '#64748b', fontSize: 14 }}>
-            {isForgot ? 'Entre ton email pour recevoir un lien de réinitialisation.' : isLogin ? 'Connecte-toi à ton espace.' : 'Commence gratuitement.'}
-          </p>
-        </div>
-
-        <div style={{ marginBottom: 16 }}>
-          <label style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 6, color: '#374151' }}>Email</label>
-          <input type="email" placeholder="jean@email.com" value={email}
-            onChange={e => setEmail(e.target.value)} style={inputStyle} />
-        </div>
-
-        {!isForgot && (
-          <div style={{ marginBottom: 8 }}>
-            <label style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 6, color: '#374151' }}>Mot de passe</label>
-            <div style={{ position: 'relative' }}>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder="••••••••"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                style={{ ...inputStyle, paddingRight: 44 }}
-              />
-              <button onClick={() => setShowPassword(!showPassword)} style={{
-                position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
-                background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: 13
-              }}>
-                {showPassword ? 'Cacher' : 'Voir'}
-              </button>
-            </div>
+      {/* Top nav */}
+      <nav style={{ padding:'16px 24px', display:'flex', alignItems:'center', justifyContent:'space-between', borderBottom:'1px solid #F5EBE0' }}>
+        <button onClick={()=>router.push('/')} style={{ display:'flex', alignItems:'center', gap:8, background:'none', border:'none', cursor:'pointer' }}>
+          <div style={{ width:28,height:28,background:'#F97316',borderRadius:7,display:'flex',alignItems:'center',justifyContent:'center' }}>
+            <Icon d={['M3 4h18v18H3z','M16 2v4M8 2v4M3 10h18']} size={13} stroke="white" strokeWidth={2.2} />
           </div>
-        )}
-
-        {isLogin && !isForgot && (
-          <div style={{ textAlign: 'right', marginBottom: 20 }}>
-            <button onClick={() => { setIsForgot(true); setMessage('') }} style={{
-              background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer', fontSize: 13
-            }}>
-              Mot de passe oublié ?
-            </button>
-          </div>
-        )}
-
-        {message && (
-          <p style={{ color: messageType === 'error' ? '#ef4444' : '#22c55e', fontSize: 14, margin: '0 0 16px' }}>
-            {message}
-          </p>
-        )}
-
-        <button onClick={handleAuth} disabled={loading} style={{
-          width: '100%', padding: '12px 0', borderRadius: 8, fontSize: 16, fontWeight: 600,
-          background: loading ? '#93c5fd' : '#2563eb', color: 'white', border: 'none',
-          cursor: loading ? 'not-allowed' : 'pointer', marginBottom: 20
-        }}>
-          {loading ? 'Chargement...' : isForgot ? 'Envoyer le lien' : isLogin ? 'Se connecter' : "S'inscrire"}
+          <span style={{ fontWeight:800, fontSize:15, color:'#1C1917', letterSpacing:'-0.3px' }}>RDVPro</span>
         </button>
+        <button onClick={()=>setMode(mode==='login'?'signup':'login')} style={{ fontSize:13, fontWeight:600, color:'#78716C', background:'none', border:'none', cursor:'pointer' }}>
+          {mode==='login' ? 'Pas de compte ? Créer →' : 'Déjà un compte ? Connexion'}
+        </button>
+      </nav>
 
-        {!isForgot && (
-          <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-              <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
-              <span style={{ fontSize: 13, color: '#94a3b8' }}>ou continuer avec</span>
-              <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
-            </div>
-            <button onClick={handleGoogle} style={socialButtonStyle}>
-              <svg width="18" height="18" viewBox="0 0 48 48">
-                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-              </svg>
-              Continuer avec Google
-            </button>
-          </>
-        )}
+      <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'32px 20px' }}>
+        <div className="fade-up" style={{ width:'100%', maxWidth:420 }}>
+          <div style={{ textAlign:'center', marginBottom:32 }}>
+            <h1 style={{ fontSize:26, fontWeight:800, color:'#1C1917', letterSpacing:'-0.6px', marginBottom:6 }}>{titles[mode]}</h1>
+            <p style={{ fontSize:14, color:'#78716C' }}>{subs[mode]}</p>
+          </div>
 
-        {!isForgot ? (
-          <p style={{ textAlign: 'center', fontSize: 14, color: '#64748b', margin: 0 }}>
-            {isLogin ? "Pas encore de compte ? " : "Déjà un compte ? "}
-            <button onClick={() => { setIsLogin(!isLogin); setMessage('') }} style={{
-              background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer', fontSize: 14, fontWeight: 500
-            }}>
-              {isLogin ? "S'inscrire" : "Se connecter"}
-            </button>
-          </p>
-        ) : (
-          <p style={{ textAlign: 'center', fontSize: 14, color: '#64748b', margin: 0 }}>
-            <button onClick={() => { setIsForgot(false); setMessage('') }} style={{
-              background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer', fontSize: 14
-            }}>
-              ← Retour à la connexion
-            </button>
-          </p>
-        )}
+          <div style={{ background:'white', borderRadius:20, border:'1.5px solid #F5EBE0', padding:'28px 24px', boxShadow:'0 4px 24px rgba(0,0,0,0.07)' }}>
+            {error   && <div style={{ background:'#FEF2F2', border:'1px solid #FCA5A5', borderRadius:10, padding:'11px 14px', marginBottom:16, fontSize:13, color:'#DC2626' }}>{error}</div>}
+            {success && <div style={{ background:'#F0FDF4', border:'1px solid #86EFAC', borderRadius:10, padding:'11px 14px', marginBottom:16, fontSize:13, color:'#16A34A' }}>{success}</div>}
+
+            <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:14 }}>
+              <div>
+                <label style={{ display:'block', fontSize:12, fontWeight:700, color:'#44403C', marginBottom:6 }}>Email</label>
+                <input className="inp" type="email" required value={email} onChange={e=>{setEmail(e.target.value);setError('')}}
+                  placeholder="vous@example.com" autoComplete="email" inputMode="email"
+                  style={{ width:'100%', padding:'12px 14px', borderRadius:11, border:'1.5px solid #F5EBE0', fontSize:15, color:'#1C1917', background:'white', outline:'none', fontFamily:'inherit' }} />
+              </div>
+
+              {mode !== 'forgot' && (
+                <div>
+                  <label style={{ display:'block', fontSize:12, fontWeight:700, color:'#44403C', marginBottom:6 }}>Mot de passe</label>
+                  <div style={{ position:'relative' }}>
+                    <input className="inp" type={showPwd?'text':'password'} required value={password} onChange={e=>{setPassword(e.target.value);setError('')}}
+                      placeholder="••••••••" autoComplete={mode==='signup'?'new-password':'current-password'} minLength={6}
+                      style={{ width:'100%', padding:'12px 44px 12px 14px', borderRadius:11, border:'1.5px solid #F5EBE0', fontSize:15, color:'#1C1917', background:'white', outline:'none', fontFamily:'inherit' }} />
+                    <button type="button" onClick={()=>setShowPwd(v=>!v)} style={{ position:'absolute', right:12, top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', padding:4 }}>
+                      <Icon d={showPwd?EYE_OFF:EYE_ON} size={16} stroke="#A8A29E" />
+                    </button>
+                  </div>
+                  {mode==='login' && (
+                    <button type="button" onClick={()=>{setMode('forgot');setError('');setSuccess('')}} style={{ marginTop:6, fontSize:12, color:'#F97316', background:'none', border:'none', cursor:'pointer', padding:0, fontWeight:600 }}>
+                      Mot de passe oublié ?
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <button type="submit" disabled={loading} style={{ padding:'13px', borderRadius:12, fontSize:15, fontWeight:700, background:'#F97316', color:'white', border:'none', cursor: loading?'wait':'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:10, marginTop:4, minHeight:50, transition:'opacity 0.15s' }}>
+                {loading
+                  ? <div style={{ width:18,height:18,border:'2px solid rgba(255,255,255,0.4)',borderTopColor:'white',borderRadius:'50%',animation:'spin 0.7s linear infinite' }} />
+                  : mode==='login' ? 'Se connecter' : mode==='signup' ? 'Créer mon compte' : 'Envoyer le lien'
+                }
+              </button>
+            </form>
+
+            {mode==='forgot' && (
+              <button onClick={()=>{setMode('login');setError('');setSuccess('')}} style={{ display:'block', textAlign:'center', width:'100%', marginTop:16, fontSize:13, color:'#78716C', background:'none', border:'none', cursor:'pointer', fontWeight:500 }}>
+                ← Retour à la connexion
+              </button>
+            )}
+          </div>
+
+          {mode==='signup' && (
+            <p style={{ textAlign:'center', marginTop:16, fontSize:11, color:'#A8A29E', lineHeight:1.5 }}>
+              En créant un compte, vous acceptez nos <a href="#" style={{color:'#F97316'}}>CGU</a> et notre <a href="#" style={{color:'#F97316'}}>politique de confidentialité</a>.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   )
