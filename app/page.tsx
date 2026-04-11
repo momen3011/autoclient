@@ -58,42 +58,44 @@ export default function Home() {
         </div>
 
         {/* Mockup */}
-        <div style={{ background: '#f8fafc', borderRadius: 20, padding: 20, border: '1px solid #e2e8f0' }}>
-          {/* Header mockup */}
-          <div style={{ background: 'white', borderRadius: 12, padding: '16px 20px', marginBottom: 12, border: '1px solid #f1f5f9' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>Dashboard</span>
-              <span style={{ fontSize: 12, color: '#94a3b8' }}>Aujourd'hui</span>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-              {[{ label: 'Total RDV', value: '24' }, { label: "Aujourd'hui", value: '3' }, { label: 'À venir', value: '18' }].map(s => (
-                <div key={s.label} style={{ background: '#f8fafc', borderRadius: 8, padding: '10px 12px' }}>
-                  <p style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a' }}>{s.value}</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 11, color: '#94a3b8' }}>{s.label}</p>
+        <div style={{ background: '#1e293b', borderRadius: 16, padding: 16, border: '1px solid #334155' }}>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <div style={{ width: 48, background: '#111827', borderRadius: 10, padding: '12px 8px', display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
+              {['#2563eb', '#4b5563', '#4b5563'].map((c, i) => (
+                <div key={i} style={{ width: 28, height: 28, borderRadius: 6, background: i === 0 ? 'rgba(255,255,255,0.08)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ width: 14, height: 14, borderRadius: 3, background: c, opacity: i === 0 ? 1 : 0.4 }} />
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* RDV list mockup */}
-          <div style={{ background: 'white', borderRadius: 12, padding: '16px 20px', border: '1px solid #f1f5f9' }}>
-            <p style={{ margin: '0 0 14px', fontWeight: 600, fontSize: 13, color: '#0f172a' }}>Rendez-vous à venir</p>
-            {[
-              { initials: 'MD', name: 'Marie Dupont', time: '09:00 — Lundi 14 avril', color: '#eff6ff', text: '#1d4ed8' },
-              { initials: 'TM', name: 'Thomas Martin', time: '10:30 — Lundi 14 avril', color: '#f0fdf4', text: '#15803d' },
-              { initials: 'SB', name: 'Sophie Bernard', time: '14:00 — Mardi 15 avril', color: '#fefce8', text: '#a16207' },
-            ].map(rdv => (
-              <div key={rdv.name} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: '1px solid #f8fafc' }}>
-                <div style={{ width: 34, height: 34, borderRadius: 8, background: rdv.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: rdv.text, flexShrink: 0 }}>
-                  {rdv.initials}
+            <div style={{ flex: 1 }}>
+              <div style={{ background: 'white', borderRadius: 10, padding: '12px 14px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 12 }}>
+                  {[{ label: 'À venir', value: '24' }, { label: "Aujourd'hui", value: '3' }, { label: 'Confirmés', value: '18' }].map(s => (
+                    <div key={s.label} style={{ background: '#f8fafc', borderRadius: 6, padding: '8px 10px' }}>
+                      <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#111827' }}>{s.value}</p>
+                      <p style={{ margin: '2px 0 0', fontSize: 10, color: '#9ca3af' }}>{s.label}</p>
+                    </div>
+                  ))}
                 </div>
-                <div>
-                  <p style={{ margin: 0, fontWeight: 600, fontSize: 13, color: '#0f172a' }}>{rdv.name}</p>
-                  <p style={{ margin: 0, fontSize: 11, color: '#94a3b8', marginTop: 1 }}>{rdv.time}</p>
-                </div>
-                <div style={{ marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%', background: '#22c55e', flexShrink: 0 }}></div>
+                <p style={{ margin: '0 0 8px', fontWeight: 600, fontSize: 11, color: '#111827' }}>Rendez-vous à venir</p>
+                {[
+                  { initials: 'MD', name: 'Marie Dupont', time: '09:00 — Lundi 14 avril', color: '#eff6ff', text: '#1d4ed8' },
+                  { initials: 'TM', name: 'Thomas Martin', time: '10:30 — Lundi 14 avril', color: '#f0fdf4', text: '#15803d' },
+                  { initials: 'SB', name: 'Sophie Bernard', time: '14:00 — Mardi 15 avril', color: '#fefce8', text: '#a16207' },
+                ].map(rdv => (
+                  <div key={rdv.name} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 0', borderBottom: '1px solid #f8fafc' }}>
+                    <div style={{ width: 26, height: 26, borderRadius: 6, background: rdv.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: rdv.text, flexShrink: 0 }}>
+                      {rdv.initials}
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <p style={{ margin: 0, fontWeight: 600, fontSize: 11, color: '#111827' }}>{rdv.name}</p>
+                      <p style={{ margin: 0, fontSize: 10, color: '#9ca3af' }}>{rdv.time}</p>
+                    </div>
+                    <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e' }} />
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </div>
@@ -101,7 +103,7 @@ export default function Home() {
       {/* Logos / social proof */}
       <div style={{ borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9', padding: '28px 24px', textAlign: 'center', background: '#fafafa' }}>
         <p style={{ margin: '0 0 20px', fontSize: 13, color: '#94a3b8', fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-          Utilisé par des indépendants partout en France
+          Utilisé par des indépendants partout en Belgique
         </p>
         <div style={{ display: 'flex', gap: 32, justifyContent: 'center', flexWrap: 'wrap', alignItems: 'center' }}>
           {['Kinésithérapeutes', 'Coachs', 'Photographes', 'Thérapeutes', 'Coiffeurs', 'Formateurs'].map(p => (
@@ -120,29 +122,12 @@ export default function Home() {
               Conçu pour les indépendants. Pas de formation, pas de manuel — juste un outil qui fonctionne.
             </p>
           </div>
-
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 24 }}>
             {[
-              {
-                icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
-                title: 'Page de réservation personnalisée',
-                desc: 'Un lien unique à partager sur vos réseaux ou votre site. Vos clients choisissent leur créneau en 30 secondes, 24h/24, 7j/7. Aucun compte requis de leur côté.'
-              },
-              {
-                icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
-                title: 'Confirmations email automatiques',
-                desc: 'Dès qu\'un RDV est pris, votre client reçoit un email de confirmation avec tous les détails. Zéro effort de votre côté, zéro no-show de leur côté.'
-              },
-              {
-                icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>,
-                title: 'Dashboard clair et lisible',
-                desc: 'Visualisez tous vos rendez-vous à venir, les infos de vos clients, et vos statistiques du mois en un seul endroit. Sans tableur, sans post-it.'
-              },
-              {
-                icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
-                title: 'Données sécurisées & RGPD',
-                desc: 'Vos données et celles de vos clients sont chiffrées et hébergées en Europe. Conformité RGPD incluse. Aucune donnée revendue à des tiers.'
-              },
+              { icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>, title: 'Page de réservation personnalisée', desc: 'Un lien unique à partager sur vos réseaux ou votre site. Vos clients choisissent leur créneau en 30 secondes, 24h/24, 7j/7.' },
+              { icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>, title: 'Confirmations email automatiques', desc: "Dès qu'un RDV est pris, votre client reçoit un email de confirmation. Zéro effort de votre côté, zéro no-show de leur côté." },
+              { icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>, title: 'Dashboard clair et lisible', desc: 'Visualisez tous vos rendez-vous à venir et vos statistiques en un seul endroit. Sans tableur, sans post-it.' },
+              { icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>, title: 'Données sécurisées & RGPD', desc: 'Vos données et celles de vos clients sont chiffrées et hébergées en Europe. Conformité RGPD incluse.' },
             ].map(f => (
               <div key={f.title} style={{ padding: 32, borderRadius: 16, border: '1px solid #f1f5f9', background: 'white' }}>
                 <div style={{ width: 44, height: 44, background: '#eff6ff', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
@@ -165,7 +150,7 @@ export default function Home() {
             {[
               { step: '1', title: 'Créez votre compte', desc: 'Inscrivez-vous en 30 secondes avec votre email ou Google.' },
               { step: '2', title: 'Partagez votre lien', desc: 'Copiez votre lien de réservation et partagez-le où vous voulez.' },
-              { step: '3', title: 'Recevez vos RDV', desc: 'Vos clients réservent, vous recevez une notification. C\'est tout.' },
+              { step: '3', title: 'Recevez vos RDV', desc: "Vos clients réservent, vous recevez une notification. C'est tout." },
             ].map(s => (
               <div key={s.step} style={{ textAlign: 'center' }}>
                 <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#2563eb', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 800, margin: '0 auto 20px' }}>
@@ -188,9 +173,9 @@ export default function Home() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
             {[
-              { initials: 'SL', name: 'Sophie L.', role: 'Kinésithérapeute', color: '#eff6ff', text: '#1d4ed8', quote: 'Avant je perdais 1h par jour au téléphone pour gérer mes RDV. Maintenant mes patients réservent seuls et je reçois juste une notification. Un gain de temps énorme.' },
-              { initials: 'MD', name: 'Marc D.', role: 'Coach sportif', color: '#f0fdf4', text: '#15803d', quote: 'Mes clients adorent pouvoir réserver à 22h depuis leur canapé. Et moi j\'ai enfin un planning clair sans jongler entre WhatsApp et mon agenda papier.' },
-              { initials: 'CB', name: 'Claire B.', role: 'Photographe', color: '#fefce8', text: '#a16207', quote: 'J\'ai mis mon lien dans ma bio Instagram. Maintenant je reçois des demandes de séances même quand je dors. Meilleur investissement de l\'année.' },
+              { initials: 'SL', name: 'Sophie L.', role: 'Kinésithérapeute', color: '#eff6ff', text: '#1d4ed8', quote: 'Avant je perdais 1h par jour au téléphone pour gérer mes RDV. Maintenant mes patients réservent seuls et je reçois juste une notification.' },
+              { initials: 'MD', name: 'Marc D.', role: 'Coach sportif', color: '#f0fdf4', text: '#15803d', quote: "Mes clients adorent pouvoir réserver à 22h depuis leur canapé. Et moi j'ai enfin un planning clair sans jongler entre WhatsApp et mon agenda papier." },
+              { initials: 'CB', name: 'Claire B.', role: 'Photographe', color: '#fefce8', text: '#a16207', quote: "J'ai mis mon lien dans ma bio Instagram. Maintenant je reçois des demandes de séances même quand je dors." },
             ].map(t => (
               <div key={t.name} style={{ background: 'white', borderRadius: 16, padding: 28, border: '1px solid #f1f5f9' }}>
                 <div style={{ display: 'flex', gap: 2, marginBottom: 20 }}>
@@ -220,34 +205,22 @@ export default function Home() {
           <p style={{ margin: '0 0 12px', fontSize: 13, fontWeight: 600, color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Tarifs</p>
           <h2 style={{ fontSize: 40, fontWeight: 800, margin: '0 0 8px', letterSpacing: '-1px' }}>Simple et honnête</h2>
           <p style={{ color: '#64748b', fontSize: 17, margin: '0 0 48px', lineHeight: 1.6 }}>Un seul plan. Pas de frais par RDV, pas d'abonnement annuel forcé.</p>
-
           <div style={{ background: 'white', borderRadius: 20, padding: '40px 36px', border: '2px solid #2563eb', position: 'relative' }}>
             <div style={{ position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)', background: '#2563eb', color: 'white', padding: '4px 18px', borderRadius: 100, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
               LE PLUS POPULAIRE
             </div>
             <p style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 600, color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Plan Solo</p>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 4, margin: '12px 0 4px' }}>
-              <span style={{ fontSize: 56, fontWeight: 800, letterSpacing: '-2px', color: '#0f172a' }}>29€</span>
-            </div>
+            <p style={{ margin: '12px 0 4px', fontSize: 56, fontWeight: 800, letterSpacing: '-2px', color: '#0f172a' }}>29€</p>
             <p style={{ margin: '0 0 32px', color: '#94a3b8', fontSize: 14 }}>par mois · sans engagement</p>
-
             <div style={{ textAlign: 'left', marginBottom: 32 }}>
-              {[
-                'Page de réservation personnalisée',
-                '50 rendez-vous par mois',
-                'Emails de confirmation automatiques',
-                'Dashboard complet',
-                'Support par email sous 24h',
-                'Annulable à tout moment',
-              ].map(item => (
+              {['Page de réservation personnalisée', '50 rendez-vous par mois', 'Emails de confirmation automatiques', 'Dashboard complet', 'Support par email sous 24h', 'Annulable à tout moment'].map(item => (
                 <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
                   <span style={{ fontSize: 15, color: '#374151' }}>{item}</span>
                 </div>
               ))}
             </div>
-
-            <Link href="/auth" style={{ display: 'block', padding: '14px 0', borderRadius: 10, background: '#2563eb', color: 'white', textDecoration: 'none', fontSize: 16, fontWeight: 700, textAlign: 'center', letterSpacing: '-0.2px' }}>
+            <Link href="/auth" style={{ display: 'block', padding: '14px 0', borderRadius: 10, background: '#2563eb', color: 'white', textDecoration: 'none', fontSize: 16, fontWeight: 700, textAlign: 'center' }}>
               Commencer maintenant →
             </Link>
             <p style={{ margin: '14px 0 0', fontSize: 13, color: '#94a3b8' }}>Sans carte bancaire pour débuter</p>
@@ -263,7 +236,7 @@ export default function Home() {
         <p style={{ fontSize: 18, color: '#94a3b8', margin: '0 0 40px', lineHeight: 1.7 }}>
           Rejoignez les indépendants qui ont simplifié<br />leur gestion de rendez-vous avec RDVPro.
         </p>
-        <Link href="/auth" style={{ display: 'inline-block', padding: '15px 36px', borderRadius: 12, background: '#2563eb', color: 'white', textDecoration: 'none', fontSize: 17, fontWeight: 700, letterSpacing: '-0.3px' }}>
+        <Link href="/auth" style={{ display: 'inline-block', padding: '15px 36px', borderRadius: 12, background: '#2563eb', color: 'white', textDecoration: 'none', fontSize: 17, fontWeight: 700 }}>
           Créer mon espace gratuit →
         </Link>
         <p style={{ margin: '16px 0 0', fontSize: 14, color: '#475569' }}>Sans carte bancaire · Opérationnel en 2 min</p>

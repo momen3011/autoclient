@@ -11,7 +11,7 @@ export async function POST(request) {
 
   try {
     await resend.emails.send({
-      from: 'AutoClient <onboarding@resend.dev>',
+      from: 'RDVPro <noreply@rdvpro.space>',
       to: client_email,
       subject: 'Confirmation de votre rendez-vous',
       html: `
@@ -31,5 +31,5 @@ export async function POST(request) {
     return Response.json({ success: true })
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 })
-  }
-}POST
+  }   
+}
