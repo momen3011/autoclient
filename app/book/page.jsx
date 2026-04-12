@@ -63,7 +63,7 @@ export default function BookingPage() {
   const [selectedDate,  setSelectedDate]  = useState(null)
   const [selectedTime,  setSelectedTime]  = useState(null)
 
-  const [step,          setStep]          = useState('calendar') // calendar | form | success
+  const [step,          setStep]          = useState('calendar')
   const [clientName,    setClientName]    = useState('')
   const [clientEmail,   setClientEmail]   = useState('')
   const [clientPhone,   setClientPhone]   = useState('')
@@ -82,7 +82,6 @@ export default function BookingPage() {
       if (!data) { setNotFound(true); setLoading(false); return }
       setProfile(data)
 
-      // fetch booked appointments (confirmed + pending)
       const { data: appts } = await supabase
         .from('appointments')
         .select('date, time')
@@ -98,9 +97,8 @@ export default function BookingPage() {
   const today       = new Date(); today.setHours(0,0,0,0)
   const year        = currentMonth.getFullYear()
   const month       = currentMonth.getMonth()
-  const firstDay    = new Date(year, month, 1).getDay() // 0=Sun
+  const firstDay    = new Date(year, month, 1).getDay()
   const daysInMonth = new Date(year, month + 1, 0).getDate()
-  // shift so week starts Monday
   const offset      = (firstDay + 6) % 7
 
   function isDayAvailable(date) {
@@ -141,7 +139,6 @@ export default function BookingPage() {
       duration:     profile.appointment_duration,
       status:       'pending',
     })
-    // optimistic: mark slot as booked
     setBookedSlots(b => [...b, { date: dateStr, time: selectedTime }])
     setSubmitting(false)
     setStep('success')
@@ -193,25 +190,51 @@ export default function BookingPage() {
         .cta-btn:hover { opacity: 0.88; transform: translateY(-1px); }
         .share-btn  { transition: all 0.15s; }
         .share-btn:hover { background: #FFF7ED !important; border-color: #FED7AA !important; }
+
+        @media (max-width: 480px) {
+          .hero-header  { padding: 36px 20px 72px !important; }
+          .hero-avatar  { width: 72px !important; height: 72px !important; font-size: 24px !important; }
+          .hero-name    { font-size: 22px !important; }
+          .main-card    { margin: -32px 12px 32px !important; }
+          .card-inner   { padding: 24px 20px !important; }
+          .slots-grid   { grid-template-columns: repeat(3, 1fr) !important; }
+          .form-inner   { padding: 24px 20px !important; }
+          .success-inner{ padding: 40px 24px !important; }
+          .cta-btn-text { font-size: 13px !important; }
+        }
       `}</style>
 
       {/* ── HERO HEADER ── */}
-      <div style={{ background: 'linear-gradient(135deg, #FF8C42 0%, #F97316 50%, #EA6C00 100%)', padding: '48px 24px 80px', position: 'relative', overflow: 'hidden' }}>
+      <div
+        className="hero-header"
+        style={{
+          background: 'linear-gradient(135deg, #FF8C42 0%, #F97316 50%, #EA6C00 100%)',
+          padding: '48px 24px 80px',
+          position: 'relative',
+          overflow: 'hidden'
+        }}
+      >
         {/* decorative blobs */}
         <div style={{ position:'absolute', top:-60, right:-60, width:200, height:200, borderRadius:'50%', background:'rgba(255,255,255,0.08)' }} />
         <div style={{ position:'absolute', bottom:-40, left:-40, width:160, height:160, borderRadius:'50%', background:'rgba(255,255,255,0.06)' }} />
 
         <div style={{ maxWidth:580, margin:'0 auto', textAlign:'center', position:'relative' }}>
           {/* Avatar */}
-          <div style={{
-            width:88, height:88, borderRadius:'50%', background:'rgba(255,255,255,0.2)',
-            border:'3px solid rgba(255,255,255,0.4)', margin:'0 auto 18px',
-            display:'flex', alignItems:'center', justifyContent:'center',
-            fontSize:30, fontWeight:800, color:'white', backdropFilter:'blur(4px)'
-          }}>
+          <div
+            className="hero-avatar"
+            style={{
+              width:88, height:88, borderRadius:'50%', background:'rgba(255,255,255,0.2)',
+              border:'3px solid rgba(255,255,255,0.4)', margin:'0 auto 18px',
+              display:'flex', alignItems:'center', justifyContent:'center',
+              fontSize:30, fontWeight:800, color:'white', backdropFilter:'blur(4px)'
+            }}
+          >
             {initials}
           </div>
-          <h1 style={{ margin:'0 0 6px', fontSize:26, fontWeight:800, color:'white', letterSpacing:'-0.6px' }}>
+          <h1
+            className="hero-name"
+            style={{ margin:'0 0 6px', fontSize:26, fontWeight:800, color:'white', letterSpacing:'-0.6px' }}
+          >
             {profile.full_name}
           </h1>
           {specialty && (
@@ -227,12 +250,12 @@ export default function BookingPage() {
       </div>
 
       {/* ── MAIN CARD ── */}
-      <div style={{ maxWidth:620, margin:'-40px auto 48px', padding:'0 16px' }}>
+      <div className="main-card" style={{ maxWidth:620, margin:'-40px auto 48px', padding:'0 16px' }}>
         <div className="fade-up" style={{ background:'white', borderRadius:24, border:'1.5px solid #F5EBE0', boxShadow:'0 8px 40px rgba(0,0,0,0.09)', overflow:'hidden' }}>
 
           {/* ── SUCCESS ── */}
           {step === 'success' && (
-            <div style={{ padding:'56px 40px', textAlign:'center' }}>
+            <div className="success-inner" style={{ padding:'56px 40px', textAlign:'center' }}>
               <div style={{ fontSize:72, animation:'bounceIn 0.6s cubic-bezier(0.16,1,0.3,1) both, float 3s ease-in-out 0.7s infinite', display:'inline-block', marginBottom:24 }}>🎉</div>
               <h2 style={{ margin:'0 0 10px', fontSize:26, fontWeight:800, color:'#1C1917', letterSpacing:'-0.6px' }}>Rendez-vous confirmé !</h2>
               <p style={{ margin:'0 0 6px', fontSize:16, color:'#78716C' }}>
@@ -255,11 +278,14 @@ export default function BookingPage() {
                 ))}
               </div>
 
-              <button onClick={() => { setStep('calendar'); setSelectedDate(null); setSelectedTime(null); setClientName(''); setClientEmail(''); setClientPhone(''); setNote('') }}
-                className="cta-btn" style={{
-                  padding:'13px 28px', borderRadius:12, fontSize:14, fontWeight:700,
-                  background:'#F97316', color:'white', border:'none', cursor:'pointer'
-                }}>
+              <button
+                onClick={() => {
+                  setStep('calendar'); setSelectedDate(null); setSelectedTime(null)
+                  setClientName(''); setClientEmail(''); setClientPhone(''); setNote('')
+                }}
+                className="cta-btn"
+                style={{ padding:'13px 28px', borderRadius:12, fontSize:14, fontWeight:700, background:'#F97316', color:'white', border:'none', cursor:'pointer' }}
+              >
                 Prendre un autre RDV
               </button>
             </div>
@@ -267,7 +293,7 @@ export default function BookingPage() {
 
           {/* ── CALENDAR + SLOTS ── */}
           {step === 'calendar' && (
-            <div style={{ padding:'32px' }}>
+            <div className="card-inner" style={{ padding:'32px' }}>
               <p style={{ margin:'0 0 20px', fontSize:13, fontWeight:700, color:'#44403C', display:'flex', alignItems:'center', gap:8 }}>
                 <Icon d={ICONS.cal} size={15} stroke="#F97316" /> Choisissez une date
               </p>
@@ -321,7 +347,7 @@ export default function BookingPage() {
                   {slots.length === 0 ? (
                     <p style={{ fontSize:14, color:'#A8A29E', fontStyle:'italic' }}>Aucun créneau disponible ce jour.</p>
                   ) : (
-                    <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:8 }}>
+                    <div className="slots-grid" style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:8 }}>
                       {slots.map(({ time, booked }) => (
                         <button key={time} className="slot-btn" disabled={booked} onClick={() => setSelectedTime(time)} style={{
                           padding:'10px 6px', borderRadius:10, fontSize:13, fontWeight:600, cursor: booked ? 'not-allowed' : 'pointer',
@@ -346,7 +372,9 @@ export default function BookingPage() {
                     background:'#F97316', color:'white', border:'none', cursor:'pointer',
                     display:'flex', alignItems:'center', justifyContent:'center', gap:10
                   }}>
-                    Continuer — {new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',month:'short'}).format(selectedDate)} à {selectedTime}
+                    <span className="cta-btn-text">
+                      Continuer — {new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',month:'short'}).format(selectedDate)} à {selectedTime}
+                    </span>
                     <Icon d={ICONS.arrowR} size={16} stroke="white" />
                   </button>
                 </div>
@@ -356,7 +384,7 @@ export default function BookingPage() {
 
           {/* ── FORM ── */}
           {step === 'form' && (
-            <div style={{ padding:'32px' }}>
+            <div className="form-inner" style={{ padding:'32px' }}>
               {/* Back + recap */}
               <button onClick={() => setStep('calendar')} style={{ display:'flex', alignItems:'center', gap:6, background:'none', border:'none', cursor:'pointer', color:'#78716C', fontSize:13, fontWeight:600, marginBottom:20, padding:0 }}>
                 <Icon d={ICONS.arrowL} size={14} stroke="#78716C" /> Modifier le créneau
@@ -377,7 +405,6 @@ export default function BookingPage() {
               <p style={{ margin:'0 0 18px', fontSize:13, fontWeight:700, color:'#44403C' }}>Vos informations</p>
 
               <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:14 }}>
-                {/* Nom */}
                 <div style={{ position:'relative' }}>
                   <div style={{ position:'absolute', left:14, top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }}>
                     <Icon d={ICONS.user} size={16} stroke="#A8A29E" />
@@ -385,7 +412,6 @@ export default function BookingPage() {
                   <input className="inp" required value={clientName} onChange={e => setClientName(e.target.value)}
                     placeholder="Votre nom complet" style={inputStyle} />
                 </div>
-                {/* Email */}
                 <div style={{ position:'relative' }}>
                   <div style={{ position:'absolute', left:14, top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }}>
                     <Icon d={ICONS.mail} size={16} stroke="#A8A29E" />
@@ -393,7 +419,6 @@ export default function BookingPage() {
                   <input className="inp" required type="email" value={clientEmail} onChange={e => setClientEmail(e.target.value)}
                     placeholder="Votre email" style={inputStyle} />
                 </div>
-                {/* Téléphone */}
                 <div style={{ position:'relative' }}>
                   <div style={{ position:'absolute', left:14, top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }}>
                     <Icon d={ICONS.phone} size={16} stroke="#A8A29E" />
@@ -401,7 +426,6 @@ export default function BookingPage() {
                   <input className="inp" value={clientPhone} onChange={e => setClientPhone(e.target.value)}
                     placeholder="Téléphone (optionnel)" style={inputStyle} />
                 </div>
-                {/* Note */}
                 <textarea className="inp" value={note} onChange={e => setNote(e.target.value)}
                   placeholder="Message ou motif de la consultation (optionnel)"
                   rows={3} style={{ ...inputStyle, paddingLeft:16, resize:'vertical', lineHeight:1.6 }} />
