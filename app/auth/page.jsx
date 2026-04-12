@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { supabase } from ' ../lib/supabase'
+import { supabase } from '../lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 const Icon = ({ d, size=16, stroke='currentColor', strokeWidth=1.75 }) => (
@@ -138,5 +138,13 @@ function AuthContent() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function AuthPage() {
+  return (
+    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#f8fafc' }} />}>
+      <AuthContent />
+    </Suspense>
   )
 }
