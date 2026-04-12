@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   title: "RDVPro",
   description: "Plateforme de prise de rendez-vous",
 };
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style>{`html,body{background:#f1f5f9!important}`}</style>
       </head>
       <body className="min-h-full flex flex-col">
