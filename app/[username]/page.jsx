@@ -80,15 +80,51 @@ export default function BookingPage() {
         .eq('username', username)
         .maybeSingle()
       if (!data) { setNotFound(true); setLoading(false); return }
-      setProfile(data)
 
-      // fetch booked appointments (confirmed + pending)
+      // fetch availabilities
+      const { data: avails } = await supabase
+        .from('availabilities')
+        .select('*')
+        .eq('profile_id', data.id)
+        console.log('=== avails ===', avails)
+        console.log('=== profile_id ===', data.id)  
+
+      // convert to format the calendar expects
+      const availabilityMap = {}
+      const DAYS_MAP = {
+        'Lundi': 'Lundi', 'Mardi': 'Mardi', 'Mercredi': 'Mercredi',
+        'Jeudi': 'Jeudi', 'Vendredi': 'Vendredi', 'Samedi': 'Samedi', 'Dimanche': 'Dimanche'
+      }
+     const EN_TO_FR = {
+  'monday': 'Lundi', 'tuesday': 'Mardi', 'wednesday': 'Mercredi',
+  'thursday': 'Jeudi', 'friday': 'Vendredi', 'saturday': 'Samedi', 'sunday': 'Dimanche'
+}
+;(avails || []).forEach(a => {
+  const dayFr = EN_TO_FR[a.day_of_week]
+  if (dayFr) {
+    availabilityMap[dayFr] = {
+      enabled: true,
+      start: a.start_time.slice(0, 5),
+      end: a.end_time.slice(0, 5)
+    }
+  }
+})
+
+      setProfile({ ...data, availability: availabilityMap })
+
+      // fetch booked appointments
       const { data: appts } = await supabase
         .from('appointments')
-        .select('date, time')
+        .select('starts_at')
         .eq('profile_id', data.id)
         .in('status', ['confirmed', 'pending'])
-      setBookedSlots(appts || [])
+
+      // convert starts_at to date/time format
+      const slots = (appts || []).map(a => ({
+        date: new Date(a.starts_at).toISOString().split('T')[0],
+        time: new Date(a.starts_at).toTimeString().slice(0, 5)
+      }))
+      setBookedSlots(slots)
       setLoading(false)
     }
     load()
@@ -117,7 +153,7 @@ export default function BookingPage() {
     const dayName = DAYS_FR[date.getDay()]
     const dispo   = profile.availability?.[dayName]
     if (!dispo?.enabled) return []
-    const all = generateSlots(dispo.start, dispo.end, profile.appointment_duration || 30)
+    const all = generateSlots(dispo.start, dispo.end, profile.duration_minutes || 30)
     const dateStr = date.toISOString().split('T')[0]
     return all.map(t => ({
       time: t,
@@ -128,22 +164,22 @@ export default function BookingPage() {
   const slots = selectedDate ? getSlots(selectedDate) : []
 
   // ── SUBMIT ───────────────────────────────────────────────────────────────
-  async function handleSubmit(e) {
+ async function handleSubmit(e) {
     e.preventDefault()
     setSubmitting(true)
-    const dateStr = selectedDate.toISOString().split('T')[0]
+    const [h, m] = selectedTime.split(':').map(Number)
+    const startsAt = new Date(selectedDate)
+    startsAt.setHours(h, m, 0, 0)
+
     await supabase.from('appointments').insert({
       profile_id:   profile.id,
       client_name:  clientName,
       client_email: clientEmail,
-      client_phone: clientPhone,
-      note,
-      date:         dateStr,
-      time:         selectedTime,
-      duration:     profile.appointment_duration,
-      status:       'pending',
+      starts_at:    startsAt.toISOString(),
+      status:       'confirmed',
     })
     // optimistic: mark slot as booked
+   const dateStr = selectedDate.toISOString().split('T')[0]
     setBookedSlots(b => [...b, { date: dateStr, time: selectedTime }])
     setSubmitting(false)
     setStep('success')
@@ -223,7 +259,7 @@ export default function BookingPage() {
             </div>
           )}
           <p style={{ margin:'10px 0 0', fontSize:14, color:'rgba(255,255,255,0.8)' }}>
-            Réservez un créneau directement en ligne · <strong style={{color:'white'}}>{profile.appointment_duration} min</strong>
+            Réservez un créneau directement en ligne · <strong style={{color:'white'}}>{profile.duration_minutes} min</strong>
           </p>
         </div>
       </div>
@@ -248,7 +284,7 @@ export default function BookingPage() {
                   { label:'Professionnel', value: profile.full_name },
                   { label:'Date', value: selectedDate && new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(selectedDate) },
                   { label:'Heure', value: selectedTime },
-                  { label:'Durée', value: `${profile.appointment_duration} minutes` },
+                  { label:'Durée', value: `${profile.duration_minutes} minutes` },
                 ].map(r => (
                   <div key={r.label} style={{ display:'flex', justifyContent:'space-between', padding:'6px 0', borderBottom:'1px solid #FED7AA' }}>
                     <span style={{ fontSize:13, color:'#A8A29E' }}>{r.label}</span>
@@ -372,7 +408,7 @@ export default function BookingPage() {
                   <p style={{ margin:0, fontSize:14, fontWeight:700, color:'#1C1917' }}>
                     {new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'}).format(selectedDate)} à {selectedTime}
                   </p>
-                  <p style={{ margin:0, fontSize:12, color:'#A8A29E' }}>avec {profile.full_name} · {profile.appointment_duration} min</p>
+                  <p style={{ margin:0, fontSize:12, color:'#A8A29E' }}>avec {profile.full_name} · {profile.duration_minutes} min</p>
                 </div>
               </div>
 

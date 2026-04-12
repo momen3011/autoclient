@@ -81,6 +81,13 @@ export default function BookingPage() {
         .maybeSingle()
       if (!data) { setNotFound(true); setLoading(false); return }
       setProfile(data)
+      const { data: avails } = await supabase
+    .from('availabilities')
+    .select('*')
+   .eq('profile_id', data.id)
+
+    console.log('avails:', avails)
+    console.log('profile id:', data.id)
 
       const { data: appts } = await supabase
         .from('appointments')
