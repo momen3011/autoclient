@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase } from ' ../lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 const Icon = ({ d, size=16, stroke='currentColor', strokeWidth=1.75 }) => (
@@ -11,7 +11,9 @@ const Icon = ({ d, size=16, stroke='currentColor', strokeWidth=1.75 }) => (
 const EYE_ON  = ['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z']
 const EYE_OFF = ['M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94','M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19','M1 1l22 22']
 
-export default function AuthPage() {
+import { Suspense } from 'react'
+
+function AuthContent() {
   const router       = useRouter()
   const searchParams = useSearchParams()
   const [mode,     setMode]     = useState('login') // login | signup | forgot
