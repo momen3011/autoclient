@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { supabase } from '../../lib/supabase'
+import { supabase } from '../lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 const Icon = ({ d, size=16, stroke='currentColor', strokeWidth=1.75 }) => (

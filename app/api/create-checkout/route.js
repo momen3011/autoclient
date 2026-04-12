@@ -9,13 +9,16 @@ export async function POST(request) {
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       mode: 'subscription',
+      subscription_data: {
+        trial_period_days: 30
+      },
       line_items: [
         {
           price_data: {
             currency: 'eur',
             product_data: {
-              name: 'AutoClient Solo',
-              description: 'Gestion de RDV en ligne — 50 RDV/mois',
+              name: 'RDVPro Solo',
+              description: 'Gestion de RDV en ligne — rdvpro.space',
             },
             unit_amount: 2900,
             recurring: { interval: 'month' }
