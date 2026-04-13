@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 function useInView(threshold = 0.15) {
   const ref = useRef<HTMLDivElement>(null)
   const [inView, setInView] = useState(false)
+ const [hoveredPlan, setHoveredPlan] = useState<string | null>(null)
   useEffect(() => {
     const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setInView(true) }, { threshold })
     if (ref.current) obs.observe(ref.current)
@@ -58,6 +59,7 @@ const METIERS = [
 
 export default function Home() {
   const [scrolled, setScrolled] = useState(false)
+  const [hoveredPlan, setHoveredPlan] = useState<string | null>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -438,35 +440,114 @@ export default function Home() {
       </div>
 
       {/* Pricing */}
-      <div id="tarifs" className="section-pad" style={{ background: '#FFF7ED', borderTop: '1px solid #F5EBE0', padding: '96px 48px' }}>
-        <div style={{ maxWidth: 440, margin: '0 auto', textAlign: 'center' }}>
-          <FadeIn>
-            <p style={{ margin: '0 0 12px', fontSize: 13, fontWeight: 600, color: '#F97316', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Tarifs</p>
-            <h2 style={{ fontSize: 40, fontWeight: 800, margin: '0 0 8px', letterSpacing: '-1px', color: '#1C1917' }}>Simple et honnête</h2>
-            <p style={{ color: '#78716C', fontSize: 17, margin: '0 0 48px', lineHeight: 1.6 }}>Un seul plan. Pas de frais par RDV, pas d'abonnement annuel forcé.</p>
-            <div style={{ background: 'white', borderRadius: 20, padding: '40px 36px', border: '2px solid #F97316', position: 'relative' }}>
+      {/* Pricing */}
+<div id="tarifs" style={{ background: '#FFF7ED', borderTop: '1px solid #F5EBE0', padding: '96px 48px' }}>
+  <div style={{ maxWidth: 1000, margin: '0 auto', textAlign: 'center' }}>
+    <FadeIn>
+      <p style={{ margin: '0 0 12px', fontSize: 13, fontWeight: 600, color: '#F97316', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Tarifs</p>
+      <h2 style={{ fontSize: 40, fontWeight: 800, margin: '0 0 8px', letterSpacing: '-1px', color: '#1C1917' }}>Simple et honnête</h2>
+      <p style={{ color: '#78716C', fontSize: 17, margin: '0 0 56px', lineHeight: 1.6 }}>Commencez gratuitement, évoluez quand vous en avez besoin.</p>
+    </FadeIn>
+
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, alignItems: 'start' }}>
+      {[
+        {
+          name: 'Freemium',
+          price: '0€',
+          period: 'pour toujours',
+          desc: 'Pour tester et démarrer',
+          color: '#78716C',
+          features: ['10 RDV par mois', '1 service', 'Page de réservation', 'Emails de confirmation', 'Badge RDVPro visible'],
+          cta: 'Commencer gratuitement',
+          highlight: false,
+        },
+        {
+          name: 'Essentiel',
+          price: '9€',
+          period: 'par mois',
+          desc: 'Pour les indépendants qui démarrent',
+          color: '#F97316',
+          features: ['50 RDV par mois', '3 services', 'Sans badge RDVPro', 'Emails de confirmation', 'Support par email'],
+          cta: 'Choisir Essentiel',
+          highlight: false,
+        },
+        {
+          name: 'Avancé',
+          price: '19€',
+          period: 'par mois',
+          desc: 'Pour les indépendants établis',
+          color: '#F97316',
+          features: ['RDV illimités', 'Services illimités', 'Rappels SMS J-1', 'Couleurs personnalisées', 'Statistiques avancées', 'Sans badge RDVPro'],
+          cta: 'Choisir Avancé',
+          highlight: true,
+        },
+        {
+          name: 'Pro',
+          price: '49€',
+          period: 'par mois',
+          desc: 'Pour les agences et équipes',
+          color: '#1C1917',
+          features: ["Jusqu'à 5 membres", 'Dashboard multi-profils', 'Marque blanche complète', 'Support prioritaire', 'API access', 'Onboarding dédié'],
+          cta: 'Contacter les ventes',
+          highlight: false,
+        },
+      ].map((plan, i) => (
+        <FadeIn key={plan.name} delay={i * 0.1}>
+         <div
+  onMouseEnter={() => setHoveredPlan(plan.name)}
+  onMouseLeave={() => setHoveredPlan(null)}
+  style={{
+    background: 'white', borderRadius: 20, padding: '32px 28px',
+    border: plan.highlight ? '2px solid #F97316' : '1.5px solid #F5EBE0',
+    position: 'relative',
+    transform: hoveredPlan === plan.name ? 'scale(1.03)' : 'scale(1)',
+    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+    boxShadow: hoveredPlan === plan.name ? '0 16px 48px rgba(249,115,22,0.15)' : '0 1px 3px rgba(0,0,0,0.04)',
+    zIndex: hoveredPlan === plan.name ? 10 : 1,
+    cursor: 'pointer'
+}}>
+            {plan.highlight && (
               <div style={{ position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)', background: '#F97316', color: 'white', padding: '4px 18px', borderRadius: 100, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
                 LE PLUS POPULAIRE
               </div>
-              <p style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 600, color: '#F97316', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Plan Solo</p>
-              <p style={{ margin: '12px 0 4px', fontSize: 56, fontWeight: 800, letterSpacing: '-2px', color: '#1C1917' }}>29€</p>
-              <p style={{ margin: '0 0 32px', color: '#A8A29E', fontSize: 14 }}>par mois · sans engagement</p>
-              <div style={{ textAlign: 'left', marginBottom: 32 }}>
-                {['Page de réservation personnalisée', '50 rendez-vous par mois', 'Emails de confirmation automatiques', 'Dashboard complet', 'Support par email sous 24h', 'Annulable à tout moment'].map(item => (
-                  <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span style={{ fontSize: 15, color: '#44403C' }}>{item}</span>
-                  </div>
-                ))}
-              </div>
-              <Link href="/auth" style={{ display: 'block', padding: '14px 0', borderRadius: 10, background: '#F97316', color: 'white', textDecoration: 'none', fontSize: 16, fontWeight: 700, textAlign: 'center' }}>
-                Commencer maintenant →
-              </Link>
-              <p style={{ margin: '14px 0 0', fontSize: 13, color: '#A8A29E' }}>Sans carte bancaire pour débuter</p>
+            )}
+            <p style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 700, color: plan.color, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{plan.name}</p>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, margin: '12px 0 4px', justifyContent: 'center' }}>
+              <span style={{ fontSize: 40, fontWeight: 800, letterSpacing: '-1.5px', color: '#1C1917' }}>{plan.price}</span>
             </div>
-          </FadeIn>
-        </div>
-      </div>
+            <p style={{ margin: '0 0 8px', color: '#A8A29E', fontSize: 13 }}>{plan.period}</p>
+            <p style={{ margin: '0 0 24px', color: '#78716C', fontSize: 14, lineHeight: 1.5 }}>{plan.desc}</p>
+
+            <div style={{ marginBottom: 28, textAlign: 'left' }}>
+              {plan.features.map(f => (
+                <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span style={{ fontSize: 14, color: '#44403C' }}>{f}</span>
+                </div>
+              ))}
+            </div>
+
+            <Link href={plan.name === 'Pro' ? 'mailto:contact@rdvpro.space' : '/auth'} style={{
+              display: 'block', padding: '12px 0', borderRadius: 10,
+              background: plan.highlight ? '#F97316' : 'white',
+              color: plan.highlight ? 'white' : '#F97316',
+              border: plan.highlight ? 'none' : '1.5px solid #F97316',
+              textDecoration: 'none', fontSize: 14, fontWeight: 700, textAlign: 'center'
+            }}>
+              {plan.cta}
+            </Link>
+          </div>
+        </FadeIn>
+      ))}
+    </div>
+
+    <FadeIn>
+      <p style={{ marginTop: 32, fontSize: 14, color: '#A8A29E' }}>
+        Tous les plans incluent un essai gratuit de 30 jours  · Annulable à tout moment
+      </p>
+    </FadeIn>
+  </div>
+</div>
 
       {/* CTA Final */}
       <div className="section-pad" style={{ background: '#1C1917', padding: '96px 48px', textAlign: 'center' }}>
